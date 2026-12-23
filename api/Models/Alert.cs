@@ -20,7 +20,7 @@ public class Alert
 
     [Column("status")]
     public string Status { get; set; } = "";
-    
+
     [Column("first_seen")]
     public DateTimeOffset FirstSeen { get; set; }
 

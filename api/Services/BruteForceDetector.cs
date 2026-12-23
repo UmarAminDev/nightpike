@@ -15,4 +15,54 @@ public class BruteForceDetector
     {
         _db = db;
     }
+
+    public async Task CheckAsync(Event ev)
+    {
+        if (ev.EventType != "ssh_failed_login")
+        {
+            return;
+        }
+
+        var windowStart = ev.OccurredAt - Window;
+
+        var failures = _db.Events.Where(e => e.EventType == "ssh_failed_login" &&
+         e.SourceIp == ev.SourceIp &&
+         e.OccurredAt >= windowStart &&
+         e.OccurredAt <= ev.OccurredAt);
+
+        var count = await failures.CountAsync();
+
+        if (count < Threshold)
+        {
+            return;
+        }
+
+        var alert = await _db.Alerts.FirstOrDefaultAsync(a => a.SourceIp == ev.SourceIp &&
+        a.AttackType == "ssh_brute_force" &&
+        a.Status == "open");
+
+        if (alert == null)
+        {
+            alert = new Alert
+            {
+                AttackType = "ssh_brute_force",
+                SourceIp = ev.SourceIp,
+                Severity = "high",
+                Status = "open",
+                EventCount = count,
+                FirstSeen = await failures.MinAsync(e => e.OccurredAt),
+                LastSeen = ev.OccurredAt,
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            _db.Alerts.Add(alert);
+        }
+
+        else
+        {
+            alert.EventCount += 1;
+            alert.LastSeen = ev.OccurredAt;
+        }
+
+        await _db.SaveChangesAsync();
+    }
 }

@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Nightpike.Api.Data;
 using Nightpike.Api.Models;
+using Nightpike.Api.Services;
 
 namespace Nightpike.Api.Controllers;
 
@@ -10,10 +11,12 @@ namespace Nightpike.Api.Controllers;
 public class EventsController : ControllerBase
 {
     private readonly AppDbContext _db;
-
-    public EventsController(AppDbContext db)
+    private readonly BruteForceDetector _detector;
+    public EventsController(AppDbContext db, BruteForceDetector detector)
     {
         _db = db;
+        _detector = detector;
+
     }
 
     [HttpPost]
@@ -38,7 +41,7 @@ public class EventsController : ControllerBase
 
         _db.Events.Add(ev);
         await _db.SaveChangesAsync();
-
+        await _detector.CheckAsync(ev);
         return Created($"/api/events/{ev.Id}", new { id = ev.Id });
     }
 }
