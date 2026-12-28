@@ -12,17 +12,23 @@ type Alert = {
 
 function App() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     fetch("http://localhost:5196/api/alerts")
       .then((response) => response.json())
-      .then((data) => setAlerts(data));
+      .then((data) => setAlerts(data))
+      .catch(() => setFailed(true));
   }, []);
 
   return (
     <main>
       <h1>nightpike</h1>
-      <p>Open alerts: {alerts.length}</p>
+      {failed ? (
+        <p>Can't reach the API. Alert status unknown.</p>
+      ) : (
+        <p>Open alerts: {alerts.length}</p>
+      )}
       <table>
         <thead>
           <tr>
