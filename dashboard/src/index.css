@@ -109,3 +109,19 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.high {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.medium {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.low {
+  color: #3b82f6;
+  font-weight: 600;
+
+}
