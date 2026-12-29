@@ -36,4 +36,18 @@ public class AlertsController : ControllerBase
 
     return Ok(response);
     }
+
+    [HttpPatch("{id}/resolve")]
+    public async Task<IActionResult> Resolve(long id)
+    {
+        var alert = await _db.Alerts.FindAsync(id);
+        if (alert is null)
+        {
+            return NotFound();
+        }
+
+        alert.Status = "resolved";
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
 }
