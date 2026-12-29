@@ -36,6 +36,7 @@ function App() {
             <th>Source IP</th>
             <th>Failed logins</th>
             <th>Status</th>
+            <th>Last seen</th>
           </tr>
         </thead>
         <tbody>
@@ -45,6 +46,7 @@ function App() {
               <td>{alert.sourceIp}</td>
               <td>{alert.eventCount}</td>
               <td>{alert.status}</td>
+              <td>{new Date(alert.lastSeen).toLocaleString()}</td>
             </tr>
           ))}
         </tbody>
