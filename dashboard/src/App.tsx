@@ -15,10 +15,17 @@ function App() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    function loadAlerts() {
     fetch("http://localhost:5196/api/alerts")
       .then((response) => response.json())
-      .then((data) => setAlerts(data))
+      .then((data) => {
+        setAlerts(data)
+        setFailed(false)
+      })
       .catch(() => setFailed(true));
+    }
+    setInterval(loadAlerts, 5000)
+    loadAlerts()
   }, []);
 
   return (
