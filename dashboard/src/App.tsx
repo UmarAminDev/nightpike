@@ -24,8 +24,9 @@ function App() {
       })
       .catch(() => setFailed(true));
     }
-    setInterval(loadAlerts, 5000)
+    const timer = setInterval(loadAlerts, 5000)
     loadAlerts()
+    return () => clearInterval(timer)
   }, []);
 
   return (
