@@ -47,7 +47,7 @@ public class BruteForceDetector
             {
                 AttackType = "ssh_brute_force",
                 SourceIp = ev.SourceIp,
-                Severity = "high",
+                Severity = PickSeverity(count),
                 Status = "open",
                 EventCount = count,
                 FirstSeen = await failures.MinAsync(e => e.OccurredAt),
@@ -61,8 +61,25 @@ public class BruteForceDetector
         {
             alert.EventCount += 1;
             alert.LastSeen = ev.OccurredAt;
+            alert.Severity = PickSeverity(alert.EventCount);
         }
 
         await _db.SaveChangesAsync();
     }
+
+    private static string PickSeverity(int count)
+    {
+        if (count >= 50)
+        {
+            return "high";
+        }
+
+        if (count >= 20)
+        {
+            return "medium";
+        }
+
+        return "low";
+    }
+
 }
