@@ -13,7 +13,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<BruteForceDetector>();
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
-        policy.WithOrigins("http://localhost:5173")));
+        policy.WithOrigins("http://localhost:5173")
+        .WithMethods("GET", "PATCH")));
 
 var app = builder.Build();
 
