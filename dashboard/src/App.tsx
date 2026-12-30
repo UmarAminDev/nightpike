@@ -62,7 +62,6 @@ function App() {
             <th>Source IP</th>
             <th>Last 24 hours</th>
             <th>Failed logins</th>
-            <th>Status</th>
             <th>Last seen</th>
             <th>Action</th>
           </tr>
@@ -84,14 +83,17 @@ function App() {
                 </div>
               </td>
               <td>{alert.eventCount}</td>
-              <td>{alert.status}</td>
               <td>{new Date(alert.lastSeen).toLocaleString()}</td>
               <td>
-                {alert.status === "open" && (
+                {alert.status === "open" ? (
                   <button onClick={() => resolveAlert(alert.id)}>
                     Resolve
                   </button>
-                )}
+                ) : (
+                  <span>Resolved</span>
+                )
+              
+              }
               </td>
             </tr>
           ))}
