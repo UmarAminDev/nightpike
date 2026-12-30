@@ -63,7 +63,9 @@ function App() {
               <td>{alert.status}</td>
               <td>{new Date(alert.lastSeen).toLocaleString()}</td>
               <td>
-                <button onClick={() => resolveAlert(alert.id)}>Resolve</button>
+                {alert.status === "open" && (
+                  <button onClick={() => resolveAlert(alert.id)}>Resolve</button>
+                )}
               </td>
             </tr>
           ))}
