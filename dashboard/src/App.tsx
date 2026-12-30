@@ -29,6 +29,12 @@ function App() {
     return () => clearInterval(timer)
   }, []);
 
+  function resolveAlert(id: number) {
+  fetch(`http://localhost:5196/api/alerts/${id}/resolve`, {
+    method: "PATCH",
+  });
+}
+
   return (
     <main>
       <h1>nightpike</h1>
@@ -45,6 +51,7 @@ function App() {
             <th>Failed logins</th>
             <th>Status</th>
             <th>Last seen</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -55,6 +62,9 @@ function App() {
               <td>{alert.eventCount}</td>
               <td>{alert.status}</td>
               <td>{new Date(alert.lastSeen).toLocaleString()}</td>
+              <td>
+                <button onClick={() => resolveAlert(alert.id)}>Resolve</button>
+              </td>
             </tr>
           ))}
         </tbody>
