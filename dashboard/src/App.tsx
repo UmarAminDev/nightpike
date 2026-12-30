@@ -35,7 +35,7 @@ function App() {
       {failed ? (
         <p>Can't reach the API. Alert status unknown.</p>
       ) : (
-        <p>Open alerts: {alerts.length}</p>
+        <p>Open alerts: {alerts.filter((alert) => alert.status === "open").length}</p>
       )}
       <table>
         <thead>
