@@ -95,5 +95,23 @@ public class BruteForceDetectorTests
         Assert.Equal(6, alert.EventCount);
     }
 
+    [Fact]
+    public async Task Twenty_failed_logins_are_medium()
+    {
+        var db = CreateDb();
+        var detector = new BruteForceDetector(db);
+        var start = DateTimeOffset.UtcNow;
+
+        for (var i = 0; i < 20; i++)
+        {
+            var ev = FailedLogin(start.AddSeconds(i * 3));
+            db.Events.Add(ev);
+            await db.SaveChangesAsync();
+            await detector.CheckAsync(ev);
+        }
+
+        var alert = Assert.Single(await db.Alerts.ToListAsync());
+        Assert.Equal("medium", alert.Severity);
+    }
 
 }
