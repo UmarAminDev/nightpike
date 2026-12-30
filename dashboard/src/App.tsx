@@ -7,8 +7,14 @@ type Alert = {
   severity: string;
   status: string;
   eventCount: number;
+  firstSeen: string;
   lastSeen: string;
 };
+
+function position(time: string) {
+  const hoursAgo = (Date.now() - new Date(time).getTime()) / 3600000;
+  return 100 - (hoursAgo / 24) * 100;
+}
 
 function App() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -36,7 +42,7 @@ function App() {
     }).then(() => loadAlerts());
   }
 
-  const openAlerts = alerts.filter((alert) => alert.status == "open");
+  const openAlerts = alerts.filter((alert) => alert.status === "open");
 
   return (
     <main>
@@ -54,6 +60,7 @@ function App() {
           <tr>
             <th>Severity</th>
             <th>Source IP</th>
+            <th>Last 24 hours</th>
             <th>Failed logins</th>
             <th>Status</th>
             <th>Last seen</th>
@@ -65,6 +72,17 @@ function App() {
             <tr key={alert.id} className={alert.status}>
               <td className={alert.severity}>{alert.severity}</td>
               <td>{alert.sourceIp}</td>
+              <td>
+                <div className="lane">
+                  <div
+                    className={`bar ${alert.severity}`}
+                    style={{
+                      left: `${position(alert.firstSeen)}%`,
+                      right: `${100 - position(alert.lastSeen)}%`,
+                    }}
+                  />
+                </div>
+              </td>
               <td>{alert.eventCount}</td>
               <td>{alert.status}</td>
               <td>{new Date(alert.lastSeen).toLocaleString()}</td>

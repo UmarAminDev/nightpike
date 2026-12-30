@@ -89,3 +89,19 @@ button:hover {
 .resolved {
   opacity: 0.45;
 }
+
+.lane {
+  position: relative;
+  height: 18px;
+  min-width: 280px;
+  overflow: hidden;
+  background: #1a1b1d;
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  background: currentColor;
+}
