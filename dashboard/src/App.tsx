@@ -58,7 +58,7 @@ function App() {
         </thead>
         <tbody>
           {alerts.map((alert) => (
-            <tr key={alert.id}>
+            <tr key={alert.id} className={alert.status}>
               <td className={alert.severity}>{alert.severity}</td>
               <td>{alert.sourceIp}</td>
               <td>{alert.eventCount}</td>

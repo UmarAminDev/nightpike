@@ -74,3 +74,7 @@ button {
 button:hover {
   background: var(--border);
 }
+
+.resolved {
+  opacity: 0.45;
+}
