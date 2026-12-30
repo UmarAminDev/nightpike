@@ -113,3 +113,18 @@ button:hover {
   margin: 6px 0 0;
   color: var(--muted);
 }
+
+td {
+  height: 32px;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 0;
+}
+
+.high,
+.medium,
+.low {
+  text-transform: capitalize;
+}
