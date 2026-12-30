@@ -2,53 +2,66 @@
 
 ![Tests](https://github.com/UmarAminDev/nightpike/actions/workflows/tests.yml/badge.svg)
 
-nightpike reads a server's SSH logs and raises an alert when someone is trying to guess their way in. If one IP address fails to log in 5 or more times within 2 minutes, it creates a single alert and keeps it updated as the attack continues.
+nightpike watches the SSH log on a Linux server and creates an alert when an IP address fails to log in 5 or more times within 2 minutes. Alerts show up on a React dashboard.
+
+It's running on a small Azure server I set up as a honeypot. The first connection from an unknown IP came in less than a second after SSH started.
 
 ## Why I built it
 
-Servers connected to the internet start getting attacked by bots as soon as they're live: password guessing, port scans, and probes for weak spots. Security teams use monitoring tools to track this activity so analysts can focus on what matters. This project is a small version of those tools, built to learn how attacks appear in real logs and how detection works.
+I wanted to see what attacks look like in real logs, and how monitoring tools decide what is worth an alert. nightpike is a small version of that.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[SSH log] --> B[Agent<br/>Python]
-    B -- failed logins --> C[API<br/>ASP.NET Core]
-    C --> D[(PostgreSQL)]
-    C --> E[Detector]
-    E -- alerts --> D
+    subgraph Azure[Linux server on Azure]
+        A[SSH log] --> B[Agent<br/>Python]
+    end
+    subgraph Local[My computer]
+        C[API<br/>ASP.NET Core] --> D[(PostgreSQL)]
+        C --> E[Detector]
+        E -- alerts --> D
+        F[Dashboard<br/>React] -- every 5 seconds --> C
+    end
+    B -- SSH tunnel --> C
 ```
 
-- **Agent (Python):** reads the log, picks out failed logins, and sends each one to the API.
+- **Agent (Python):** follows the log, picks out failed logins, and sends each one to the API.
 - **API (C#, ASP.NET Core):** checks each event, saves it, and runs the detector.
 - **Detector:** counts recent failures from the same IP and decides whether to create or update an alert.
 - **Database (PostgreSQL):** stores events and alerts.
+- **Dashboard (React, TypeScript):** shows each attack on a 24 hour timeline and lets you resolve alerts.
 
-The agent only collects, and the API decides. That keeps the detection rule in one place, and the watched server never needs the database password.
+The agent doesn't make any decisions. Detection happens in the API, so the server being watched never needs the database password.
 
-## Example
+## Severity
 
-The sample log contains five password guesses in 12 seconds from one address, and one ordinary typo from another. `GET /api/alerts` returns one alert, and the typo is ignored:
+Severity is recalculated on every failed login, so an alert can go from low to high while an attack is happening.
 
-```json
-[
-  {
-    "id": 1,
-    "attackType": "ssh_brute_force",
-    "sourceIp": "45.83.64.12",
-    "severity": "high",
-    "status": "open",
-    "firstSeen": "2026-11-19T08:14:22+00:00",
-    "lastSeen": "2026-11-19T08:14:34+00:00",
-    "eventCount": 5,
-    "createdAt": "2026-12-23T00:23:32.982779+00:00"
-  }
-]
-```
+| Failed logins | Severity |
+|---|---|
+| 5 to 19 | Low |
+| 20 to 49 | Medium |
+| 50 or more | High |
+
+The dashboard links each alert to its MITRE ATT&CK technique, [T1110 Brute Force](https://attack.mitre.org/techniques/T1110/).
+
+## Handling failures
+
+- If the API is down, the agent retries the same event every 5 seconds. New attempts stay in the log until it gets through.
+- If the agent restarts, it continues from its last saved position in the log. The position is saved after an event is sent, so a crash can cause a duplicate but not a missed event.
+- If the dashboard can't reach the API, it shows a warning instead of the alert count.
+
+## Honeypot setup
+
+- Ubuntu 24.04 on an Azure B2ats_v2
+- SSH accepts password attempts so they get logged, but no account on the server has a password. I log in with a key.
+- The agent runs as a systemd service
+- The agent reaches the API through a reverse SSH tunnel, so the API isn't exposed to the internet
 
 ## Run it yourself
 
-You need [.NET 10](https://dotnet.microsoft.com/download), [Docker](https://www.docker.com/), [uv](https://docs.astral.sh/uv/), and `psql`. Replace `<password>` with one of your own.
+You need [.NET 10](https://dotnet.microsoft.com/download), [Docker](https://www.docker.com/), [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/), and `psql`. Replace `<password>` with one of your own.
 
 ```bash
 # 1. Start the database and create the tables
@@ -61,12 +74,20 @@ dotnet user-secrets set "ConnectionStrings:Nightpike" "Host=localhost;Port=5433;
 # 3. Start the API
 dotnet run --project api
 
-# 4. In a second terminal, send it the sample log
+# 4. In a second terminal, start the dashboard
+cd dashboard
+npm install
+npm run dev
+
+# 5. In a third terminal, send the sample log
 cd agent
-uv run agent
+echo 0 > agent.position   # start from the beginning of the file
+uv run agent sample-logs/auth.log
 ```
 
-Then open http://localhost:5196/api/alerts.
+Then open http://localhost:5173. The sample log has five failed logins from one IP and a single typo from another, so you should see one alert.
+
+On a real server, run `uv run agent /var/log/auth.log`. With no saved position it starts at the end of the file, so only new attempts are sent.
 
 ## Tests
 
@@ -74,19 +95,23 @@ Then open http://localhost:5196/api/alerts.
 dotnet test tests
 ```
 
-The tests run the real detector against an in-memory database, and GitHub Actions runs them on every push. They check that:
+The tests use an in-memory database and run on every push with GitHub Actions. They check that:
 
 - one failed login creates no alert
 - five failed logins create one alert
 - a sixth updates that alert instead of creating another
+- twenty failed logins raise the severity to medium
 
 ## Known limits
 
 - An attacker who tries slowly, or from many addresses, stays under the limit.
-- The agent rereads the whole log each time, so running it twice sends the same events again.
-- The API doesn't check who is sending events yet.
+- The agent doesn't handle log rotation yet, so it stops seeing new attempts when Linux starts a new log file.
+- The API doesn't check who is sending events.
+- A successful login after many failures isn't flagged yet.
 
 ## Next
 
-- [ ] React dashboard to view and resolve alerts
-- [ ] Run the agent on a real Linux server
+- [ ] Handle log rotation
+- [ ] Alert when a login succeeds after many failures
+- [ ] Start everything with Docker Compose
+- [ ] Tests for the Python agent
