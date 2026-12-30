@@ -43,10 +43,16 @@ function App() {
   }
 
   const openAlerts = alerts.filter((alert) => alert.status === "open");
+  const mostActive = [...openAlerts].sort(
+    (a, b) => b.eventCount - a.eventCount,
+  )[0];
 
   return (
     <main>
-      <h1>nightpike</h1>
+      <h1>
+        <img src="/logo.svg" alt="" height="22" />
+        nightpike
+      </h1>
       {failed ? (
         <p>Can't reach the API. Alert status unknown.</p>
       ) : (
@@ -54,6 +60,12 @@ function App() {
           {openAlerts.length} open{" "}
           {openAlerts.length === 1 ? "alert" : "alerts"}
         </h2>
+      )}
+      {mostActive && (
+        <p className="summary">
+          Most active is {mostActive.sourceIp}, with {mostActive.eventCount}{" "}
+          failed logins
+        </p>
       )}
       <table>
         <thead>
@@ -91,9 +103,7 @@ function App() {
                   </button>
                 ) : (
                   <span>Resolved</span>
-                )
-              
-              }
+                )}
               </td>
             </tr>
           ))}
