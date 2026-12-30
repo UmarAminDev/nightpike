@@ -8,7 +8,9 @@ It's running on a small Azure server I set up as a honeypot. The first connectio
 
 ## Why I built it
 
-I wanted to see what attacks look like in real logs, and how monitoring tools decide what is worth an alert. nightpike is a small version of that.
+I wanted to build a full-stack project that works with real activity instead of made-up data. Security analysts use tools that collect logs, spot attacks, and put them on a dashboard, so I built a small version of one to learn how that works from start to finish.
+
+I started with SSH brute force because it happens to almost any server that's online. Putting my own server on the internet meant I could see who was actually trying to get in.
 
 ## How it works
 
