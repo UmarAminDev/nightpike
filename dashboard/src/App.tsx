@@ -72,6 +72,7 @@ function App() {
           <tr>
             <th>Severity</th>
             <th>Source IP</th>
+            <th>Attack</th>
             <th>Last 24 hours</th>
             <th>Failed logins</th>
             <th>Last seen</th>
@@ -83,6 +84,15 @@ function App() {
             <tr key={alert.id} className={alert.status}>
               <td className={alert.severity}>{alert.severity}</td>
               <td>{alert.sourceIp}</td>
+              <td>
+                <a
+                  href="https://attack.mitre.org/techniques/T1110/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Brute force (T1110)
+                </a>
+              </td>
               <td>
                 <div className="lane">
                   <div
