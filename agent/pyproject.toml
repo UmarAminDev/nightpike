@@ -1,7 +1,7 @@
 [project]
 name = "agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "Follows an SSH log and sends failed logins to the nightpike API"
 authors = [
     { name = "UmarAminDev", email = "umaramin8917010@gmail.com" }
 ]

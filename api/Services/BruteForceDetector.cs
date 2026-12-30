@@ -25,10 +25,11 @@ public class BruteForceDetector
 
         var windowStart = ev.OccurredAt - Window;
 
-        var failures = _db.Events.Where(e => e.EventType == "ssh_failed_login" &&
-         e.SourceIp == ev.SourceIp &&
-         e.OccurredAt >= windowStart &&
-         e.OccurredAt <= ev.OccurredAt);
+        var failures = _db.Events.Where(e =>
+            e.EventType == "ssh_failed_login" &&
+            e.SourceIp == ev.SourceIp &&
+            e.OccurredAt >= windowStart &&
+            e.OccurredAt <= ev.OccurredAt);
 
         var count = await failures.CountAsync();
 
@@ -37,9 +38,10 @@ public class BruteForceDetector
             return;
         }
 
-        var alert = await _db.Alerts.FirstOrDefaultAsync(a => a.SourceIp == ev.SourceIp &&
-        a.AttackType == "ssh_brute_force" &&
-        a.Status == "open");
+        var alert = await _db.Alerts.FirstOrDefaultAsync(a =>
+            a.SourceIp == ev.SourceIp &&
+            a.AttackType == "ssh_brute_force" &&
+            a.Status == "open");
 
         if (alert == null)
         {
@@ -56,7 +58,6 @@ public class BruteForceDetector
             };
             _db.Alerts.Add(alert);
         }
-
         else
         {
             alert.EventCount += 1;

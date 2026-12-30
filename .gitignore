@@ -483,3 +483,4 @@ $RECYCLE.BIN/
 .env
 !agent/sample-logs/*.log
 agent.position
+.vscode/tasks.json

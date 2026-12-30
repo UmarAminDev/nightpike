@@ -11,7 +11,7 @@ public class AlertsController : ControllerBase
 {
     private readonly AppDbContext _db;
 
-    public AlertsController (AppDbContext db)
+    public AlertsController(AppDbContext db)
     {
         _db = db;
     }
@@ -24,17 +24,17 @@ public class AlertsController : ControllerBase
             .ToListAsync();
 
         var response = alerts.Select(a => new AlertResponse(
-    a.Id,
-    a.AttackType,
-    a.SourceIp.ToString(),
-    a.Severity,
-    a.Status,
-    a.FirstSeen,
-    a.LastSeen,
-    a.EventCount,
-    a.CreatedAt));
+            a.Id,
+            a.AttackType,
+            a.SourceIp.ToString(),
+            a.Severity,
+            a.Status,
+            a.FirstSeen,
+            a.LastSeen,
+            a.EventCount,
+            a.CreatedAt));
 
-    return Ok(response);
+        return Ok(response);
     }
 
     [HttpPatch("{id}/resolve")]

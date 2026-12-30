@@ -1,7 +1,8 @@
 import sys
+
+from agent.follower import follow
 from agent.parser import parse_line
 from agent.sender import send_event
-from agent.follower import follow
 
 def main() -> None:
     if len(sys.argv) < 2:

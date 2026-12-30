@@ -34,7 +34,6 @@ public class BruteForceDetectorTests
         var detector = new BruteForceDetector(db);
         var start = DateTimeOffset.UtcNow;
 
-        // Act
         for (var i = 0; i < 5; i++)
         {
             var ev = FailedLogin(start.AddSeconds(i * 3));
@@ -43,14 +42,10 @@ public class BruteForceDetectorTests
             await detector.CheckAsync(ev);
         }
 
-        // Assert
         var alerts = await db.Alerts.ToListAsync();
         var alert = Assert.Single(alerts);
         Assert.Equal(5, alert.EventCount);
     }
-
-
-
 
     [Fact]
     public async Task One_failed_login_no_alert()
@@ -59,19 +54,14 @@ public class BruteForceDetectorTests
         var detector = new BruteForceDetector(db);
         var start = DateTimeOffset.UtcNow;
 
-        // Act
         var ev = FailedLogin(start);
         db.Events.Add(ev);
         await db.SaveChangesAsync();
         await detector.CheckAsync(ev);
 
-
-        // Assert
         var alerts = await db.Alerts.ToListAsync();
         Assert.Empty(alerts);
     }
-
-
 
     [Fact]
     public async Task Sixth_login_updates_count()
@@ -80,7 +70,6 @@ public class BruteForceDetectorTests
         var detector = new BruteForceDetector(db);
         var start = DateTimeOffset.UtcNow;
 
-        // Act
         for (var i = 0; i < 6; i++)
         {
             var ev = FailedLogin(start.AddSeconds(i * 3));
@@ -89,7 +78,6 @@ public class BruteForceDetectorTests
             await detector.CheckAsync(ev);
         }
 
-        // Assert
         var alerts = await db.Alerts.ToListAsync();
         var alert = Assert.Single(alerts);
         Assert.Equal(6, alert.EventCount);
@@ -113,5 +101,4 @@ public class BruteForceDetectorTests
         var alert = Assert.Single(await db.Alerts.ToListAsync());
         Assert.Equal("medium", alert.Severity);
     }
-
 }
