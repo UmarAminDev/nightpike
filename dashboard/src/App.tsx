@@ -14,8 +14,7 @@ function App() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    function loadAlerts() {
+ function loadAlerts() {
     fetch("http://localhost:5196/api/alerts")
       .then((response) => response.json())
       .then((data) => {
@@ -24,6 +23,9 @@ function App() {
       })
       .catch(() => setFailed(true));
     }
+ 
+  useEffect(() => {
+  
     const timer = setInterval(loadAlerts, 5000)
     loadAlerts()
     return () => clearInterval(timer)
@@ -32,7 +34,7 @@ function App() {
   function resolveAlert(id: number) {
   fetch(`http://localhost:5196/api/alerts/${id}/resolve`, {
     method: "PATCH",
-  });
+  }).then(() => loadAlerts());
 }
 
   return (
