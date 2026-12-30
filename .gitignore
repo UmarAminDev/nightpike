@@ -482,3 +482,4 @@ $RECYCLE.BIN/
 *.swp
 .env
 !agent/sample-logs/*.log
+agent.position
