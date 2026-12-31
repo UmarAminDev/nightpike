@@ -6,11 +6,28 @@ nightpike watches the SSH log on a Linux server and creates an alert when an IP 
 
 It's running on a small Azure server I set up as a honeypot. The first connection from an unknown IP came in less than a second after SSH started.
 
+![Dashboard with three open alerts and a 24 hour timeline of each attack](docs/dashboard.png)
+
 ## Why I built it
 
 I wanted to build a full-stack project that works with real activity instead of made-up data. Security analysts use tools that collect logs, spot attacks, and put them on a dashboard, so I built a small version of one to learn how that works from start to finish.
 
 I started with SSH brute force because it happens to almost any server that's online. Putting my own server on the internet meant I could see who was actually trying to get in.
+
+## The first night
+
+I put the server online on December 30, 2026. In about 19 hours it logged 1,470 failed logins from 21 addresses. One address made 1,286 of them.
+
+The dashboard also showed 27 open alerts, which looked wrong. One address had several alerts with the same last seen time. I compared the saved events with the original log lines and found that one attacker had tried a single password, but the database had saved it 46 times.
+
+There were two problems:
+
+- **Repeated events.** When the API didn't answer in time, the agent sent the same event again. The API saved every copy as a new failed login.
+- **A race condition.** Copies that arrived together each looked for an open alert, found none, and created their own.
+
+I didn't want to stop the retries, because then an outage would mean missed attacks. Instead I made them safe. The database now rejects a log line it already has, and it only allows one open alert per attacker. After I removed the 381 copies and rebuilt the alerts, 3 were left, and all 3 were real.
+
+It also showed me what the detector misses. One address made 74 attempts and never got an alert, because it never tried 5 passwords within 2 minutes.
 
 ## How it works
 
@@ -51,7 +68,9 @@ The dashboard links each alert to its MITRE ATT&CK technique, [T1110 Brute Force
 ## Handling failures
 
 - If the API is down, the agent retries the same event every 5 seconds. New attempts stay in the log until it gets through.
-- If the agent restarts, it continues from its last saved position in the log. The position is saved after an event is sent, so a crash can cause a duplicate but not a missed event.
+- If the agent restarts, it continues from its last saved position in the log. The position is saved after an event is sent, so a crash can't skip an event.
+- If the same event is sent twice, the API ignores the second one.
+- When Linux starts a new log file, the agent finishes the old one and moves to the new one.
 - If the dashboard can't reach the API, it shows a warning instead of the alert count.
 
 ## Honeypot setup
@@ -107,13 +126,12 @@ The tests use an in-memory database and run on every push with GitHub Actions. T
 ## Known limits
 
 - An attacker who tries slowly, or from many addresses, stays under the limit.
-- The agent doesn't handle log rotation yet, so it stops seeing new attempts when Linux starts a new log file.
 - The API doesn't check who is sending events.
 - A successful login after many failures isn't flagged yet.
 
 ## Next
 
-- [ ] Handle log rotation
+- [ ] Detect slow attacks that stay under the limit
 - [ ] Alert when a login succeeds after many failures
 - [ ] Start everything with Docker Compose
 - [ ] Tests for the Python agent
