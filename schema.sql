@@ -21,3 +21,7 @@ CREATE TABLE IF NOT EXISTS alerts (
     event_count integer NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS events_host_raw_line ON events (host, raw_line);
+
+CREATE UNIQUE INDEX IF NOT EXISTS alerts_one_open ON alerts (source_ip, attack_type) WHERE status = 'open';

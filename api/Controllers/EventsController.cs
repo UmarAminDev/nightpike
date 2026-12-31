@@ -1,8 +1,10 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Nightpike.Api.Data;
 using Nightpike.Api.Models;
 using Nightpike.Api.Services;
+using Npgsql;
 
 namespace Nightpike.Api.Controllers;
 
@@ -40,7 +42,17 @@ public class EventsController : ControllerBase
         };
 
         _db.Events.Add(ev);
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation
+        })
+        {
+            return Ok();
+        }
         await _detector.CheckAsync(ev);
 
         return Created($"/api/events/{ev.Id}", new { id = ev.Id });
